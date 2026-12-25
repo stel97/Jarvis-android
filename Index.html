@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<meta name="description" content="JARVIS - assistant personnel vocal">
+<title>JARVIS | Personal Assistant</title>
+<style>
+:root{--bg:#080909;--panel:#111313;--line:#3a1719;--red:#e32636;--red2:#ff4655;--muted:#9a8d8e;--white:#f5eeee}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 32%,#251012 0,#0a0b0b 45%,#050606 100%);color:var(--white);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+header{height:64px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 18px;letter-spacing:2px}
+.brand{font-weight:800;font-size:16px}.brand span{color:var(--red)}
+.status{font-size:10px;color:#d9a1a5;letter-spacing:1.5px}
+main{max-width:620px;margin:auto;padding:20px 17px 34px}
+.topline{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;letter-spacing:1.5px;margin:4px 2px 20px}
+.core-wrap{display:flex;justify-content:center;align-items:center;padding:22px 0 18px}
+.core{width:min(64vw,245px);aspect-ratio:1;border-radius:50%;border:1px solid #79232b;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#3a1015 0,#190b0d 48%,#090909 72%);box-shadow:0 0 22px #9e182544,inset 0 0 28px #e3263622}
+.core:before,.core:after{content:"";position:absolute;border-radius:50%;inset:10px;border:1px dashed #a52c35;animation:spin 24s linear infinite}
+.core:after{inset:23px;border:1px solid #5b2529;animation-direction:reverse;animation-duration:18s}
+.core-inner{z-index:1;text-align:center}.core-inner strong{display:block;font-size:34px;letter-spacing:5px;color:#fff;text-shadow:0 0 15px #e32636}.core-inner small{display:block;color:#ff6975;font-size:9px;letter-spacing:2px;margin-top:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.listening .core{box-shadow:0 0 42px #e3263677,inset 0 0 38px #e3263655;border-color:var(--red2)}
+.listening .core:before{animation-duration:5s}
+.state{text-align:center;color:#e5a5aa;font-size:12px;letter-spacing:1px;min-height:18px;margin:4px 0 18px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:1px solid #64252b;background:linear-gradient(180deg,#211012,#120b0c);color:#fff;border-radius:10px;padding:15px 12px;font-size:13px;font-weight:700;letter-spacing:.5px;cursor:pointer}
+button.primary{background:linear-gradient(180deg,#c92132,#821522);border-color:#f04a57;box-shadow:0 5px 22px #b51c2d33}
+button:active{transform:scale(.985)}
+button:disabled{opacity:.45}
+.panel{background:#101212;border:1px solid var(--line);border-radius:12px;padding:15px;margin-top:15px}
+.panel h2{font-size:11px;letter-spacing:1.8px;color:#f06a74;margin:0 0 12px}
+#log{font-size:13px;line-height:1.5;color:#e8dddd;min-height:66px;max-height:190px;overflow:auto;white-space:pre-wrap}
+.entry{margin:0 0 10px}.who{color:#ff6874;font-size:10px;letter-spacing:1px;display:block;margin-bottom:3px}
+.quick{display:flex;flex-wrap:wrap;gap:7px}
+.quick button{padding:9px 10px;font-size:11px;font-weight:500}
+.note{font-size:11px;line-height:1.5;color:var(--muted)}
+footer{text-align:center;padding:22px 10px;color:#76696a;font-size:9px;letter-spacing:1.5px}
+@media(min-width:600px){main{padding-top:28px}.core-wrap{padding-top:30px}}
+</style>
+</head>
+<body>
+<header><div class="brand">JARVIS<span>.</span></div><div class="status" id="headerStatus">SYSTEME EN VEILLE</div></header>
+<main id="app">
+  <div class="topline"><span>PERSONAL ASSISTANT</span><span id="clock">--:--:--</span></div>
+  <div class="core-wrap"><div class="core"><div class="core-inner"><strong>J</strong><small>JARVIS CORE</small></div></div></div>
+  <div class="state" id="state">SYSTÈME PRÊT</div>
+  <div class="controls">
+    <button class="primary" id="talk">● PARLER À JARVIS</button>
+    <button id="stop">■ ARRÊTER L'ÉCOUTE</button>
+  </div>
+  <section class="panel"><h2>JOURNAL DE CONVERSATION</h2><div id="log"><div class="entry"><span class="who">JARVIS</span>Bonjour. Système vocal initialisé. Appuyez sur « Parler à JARVIS » pour commencer.</div></div></section>
+  <section class="panel"><h2>COMMANDES RAPIDES</h2><div class="quick">
+    <button data-command="Quelle heure est-il ?">Heure</button>
+    <button data-command="Quelle est la date ?">Date</button>
+    <button data-command="Ouvre YouTube">YouTube</button>
+    <button data-command="Recherche météo">Météo</button>
+    <button data-command="Fais une recherche sur Internet">Recherche web</button>
+  </div></section>
+  <section class="panel"><h2>ÉTAT DU SYSTÈME</h2><p class="note" id="support">Vérification des fonctions vocales…</p><p class="note">Cette V1 exécute quelques commandes locales et répond oralement. Elle n'est pas encore connectée à un modèle IA distant. Ne saisissez aucune clé API dans ce fichier.</p></section>
+</main>
+<footer>JARVIS PERSONAL SYSTEM · BUILD 1.0 · ANDROID</footer>
+<script>
+(() => {
+ const $=id=>document.getElementById(id);
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ let recognition=null, listening=false;
+ const setState=(s)=>{$('state').textContent=s;$('headerStatus').textContent=s;};
+ function add(who,msg){
+   const el=document.createElement('div');el.className='entry';
+   const label=document.createElement('span');label.className='who';label.textContent=who;
+   const body=document.createElement('span');body.textContent=msg;
+   el.append(label,body);$('log').appendChild(el);$('log').scrollTop=$('log').scrollHeight;
+ }
+ function speak(msg){
+   if(!('speechSynthesis' in window)){setState('SYNTHÈSE VOCALE INDISPONIBLE');return;}
+   speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(msg);u.lang='fr-FR';u.rate=.96;u.pitch=.88;
+   u.onstart=()=>setState('JARVIS RÉPOND');u.onend=()=>{if(!listening)setState('SYSTÈME PRÊT');};
+   speechSynthesis.speak(u);
+ }
+ function reply(msg){add('JARVIS',msg);speak(msg);}
+ function open(url){window.open(url,'_blank','noopener');}
+ function handle(raw){
+   const q=raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+   add('VOUS',raw);
+   if(q.includes('bonjour jarvis')||q==='jarvis'){reply('Je suis opérationnel. Que puis-je faire pour vous ?');return;}
+   if(q.includes('heure')){reply('Il est '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'.');return;}
+   if(q.includes('date')||q.includes('quel jour')){reply('Nous sommes le '+new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.');return;}
+   if(q.includes('ouvre youtube')){reply('Ouverture de YouTube.');open('https://m.youtube.com');return;}
+   if(q.includes('ouvre google')){reply('Ouverture de Google.');open('https://www.google.com');return;}
+   if(q.includes('meteo')||q.includes('météo')){reply('Je lance une recherche météo.');open('https://www.google.com/search?q=m%C3%A9t%C3%A9o');return;}
+   if(q.includes('recherche')){const term=q.replace(/^.*recherche( sur internet| sur le web| web)?/,'').trim();reply('Je lance la recherche sur Internet.');open('https://www.google.com/search?q='+encodeURIComponent(term||raw));return;}
+   if(q.includes('arrete')||q.includes('stop')){stop();reply('Écoute arrêtée.');return;}
+   reply('J’ai bien entendu votre demande, mais cette fonction nécessite la connexion du cerveau intelligent de JARVIS, prévue dans une prochaine version.');
+ }
+ function start(){
+   if(!SpeechRecognition){reply('La reconnaissance vocale n’est pas disponible dans ce navigateur. Essayez Google Chrome à jour.');return;}
+   if(listening)return;
+   recognition=new SpeechRecognition();recognition.lang='fr-FR';recognition.continuous=false;recognition.interimResults=false;recognition.maxAlternatives=1;
+   recognition.onstart=()=>{listening=true;$('app').classList.add('listening');setState('ÉCOUTE EN COURS');};
+   recognition.onresult=e=>{const t=e.results[0][0].transcript;handle(t);};
+   recognition.onerror=e=>{setState('ERREUR VOCALE : '+e.error.toUpperCase());};
+   recognition.onend=()=>{listening=false;$('app').classList.remove('listening');if($('state').textContent==='ÉCOUTE EN COURS')setState('SYSTÈME PRÊT');};
+   try{recognition.start();}catch(e){setState('IMPOSSIBLE DE DÉMARRER LE MICRO');}
+ }
+ function stop(){if(recognition){try{recognition.stop();}catch(e){}}listening=false;$('app').classList.remove('listening');if('speechSynthesis'in window)speechSynthesis.cancel();setState('SYSTÈME EN VEILLE');}
+ $('talk').addEventListener('click',start);$('stop').addEventListener('click',stop);
+ document.querySelectorAll('[data-command]').forEach(b=>b.addEventListener('click',()=>handle(b.dataset.command)));
+ function tick(){$('clock').textContent=new Date().toLocaleTimeString('fr-FR');}
+ tick();setInterval(tick,1000);
+ $('support').textContent=(SpeechRecognition?'Reconnaissance vocale détectée dans ce navigateur.':'Reconnaissance vocale non détectée : utilisez Chrome Android à jour.')+' Synthèse vocale : '+('speechSynthesis'in window?'disponible':'non détectée')+'.';
+})();
+</script>
+</body>
+</html>
